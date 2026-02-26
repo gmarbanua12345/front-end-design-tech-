@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Console | System Administration</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;500;700&display=swap');
+
+        :root {
+            --terminal-green: #00ff41;
+            --warning-amber: #ffb000;
+            --error-red: #ff3e3e;
+            --bg-black: #0a0a0b;
+            --glass-panel: rgba(20, 20, 25, 0.85);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg-black);
+            font-family: 'Fira Code', monospace;
+            color: var(--terminal-green);
+            overflow: hidden;
+        }
+
+        /* --- TERMINAL BACKGROUND ANIMATION --- */
+        .terminal-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            font-size: 10px;
+            pointer-events: none;
+            overflow: hidden;
+            white-space: pre;
+            line-height: 1.2;
+        }
+
+        /* --- STATUS SCANNER --- */
+        .scanner-line {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 15px var(--terminal-green);
+            z-index: 100;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* --- MAIN CONSOLE --- */
+        .dashboard-wrapper {
+            display: flex;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .it-console {
+            width: 1000px;
+            height: 600px;
+            background: var(--glass-panel);
+            border: 2px solid #1a1a1f;
+            border-top: 30px solid #1a1a1f; /* Terminal Title Bar */
+            border-radius: 10px;
+            display: flex;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,255,65,0.05);
+            position: relative;
+        }
+
+        /* Console Title Dots */
+        .it-console::after {
+            content: '● ● ●';
+            position: absolute;
+            top: -24px; left: 15px;
+            color: #444;
+            font-size: 12px;
+        }
+
+        /* --- LEFT: LOGS/TERMINAL --- */
+        .system-logs {
+            flex: 1.3;
+            padding: 30px;
+            border-right: 1px solid rgba(0, 255, 65, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--terminal-green);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .log-stream {
+            font-size: 0.85rem;
+            color: var(--terminal-green);
+            opacity: 0.8;
+            overflow: hidden;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid var(--terminal-green);
+            white-space: nowrap;
+            letter-spacing: 1px;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+
+        /* --- RIGHT: ACCESS PANEL --- */
+        .access-panel {
+            flex: 0.7;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .input-box {
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            padding: 15px;
+            margin-bottom: 20px;
+            color: var(--terminal-green);
+            font-family: 'Fira Code', monospace;
+            border-radius: 4px;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: var(--terminal-green);
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        .auth-btn {
+            background: var(--terminal-green);
+            color: black;
+            border: none;
+            padding: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .auth-btn:hover {
+            background: white;
+            box-shadow: 0 0 20px var(--terminal-green);
+        }
+
+        /* Animations */
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--terminal-green) } }
+
+    </style>
+</head>
+<body>
+
+    <div class="scanner-line"></div>
+    <div class="terminal-bg" id="bg-text"></div>
+
+    <div class="dashboard-wrapper">
+        <div class="it-console" id="card">
+            <div class="system-logs">
+                <div class="header">
+                    <strong>SERVER_NODE: AUTH_GATEWAY_01</strong>
+                </div>
+                <div class="typewriter">> INITIALIZING SYSTEM DIAGNOSTIC...</div>
+                <div class="log-stream" id="logs">
+                    <br>[OK] NETWORK_STATION: 192.168.1.1
+                    <br>[OK] FIREWALL_STATUS: ACTIVE
+                    <br>[WARN] LATENCY_SPIKE: REGION_04
+                    <br>[OK] ENCRYPTION: AES_256_GCM
+                    <br>> WAITING FOR CREDENTIALS...
+                </div>
+            </div>
+
+            <div class="access-panel">
+                <h3 style="margin-bottom: 30px; font-weight: 300;">Root Access Login</h3>
+                <input type="text" class="input-box" placeholder="admin_user">
+                <input type="password" class="input-box" placeholder="••••••••">
+                <button class="auth-btn">Initialize Link</button>
+                <p style="font-size: 10px; margin-top: 20px; opacity: 0.5;">CAUTION: Unauthorized access is logged and traced.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate random background "code"
+        const bg = document.getElementById('bg-text');
+        const codeChars = "01 { } [ ] ; : / admin root system install --force sudo".split(' ');
+        
+        function updateBg() {
+            let content = "";
+            for(let i=0; i<2000; i++) {
+                content += codeChars[Math.floor(Math.random() * codeChars.length)] + " ";
+            }
+            bg.innerText = content;
+        }
+        setInterval(updateBg, 150);
+
+        // Smooth Card Parallax (reduced for a professional feel)
+        const card = document.getElementById('card');
+        document.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.pageX) / 80;
+            let yAxis = (window.innerHeight / 2 - e.pageY) / 80;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+    </script>
+</body>
+</html>
